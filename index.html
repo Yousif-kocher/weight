@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weight Station System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .weight-display {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            color: white;
+        }
+        
+        .counter-display {
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+        }
+        
+        .detection-counter {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .completion-counter {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .weight-value {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .weight-unit {
+            font-size: 1.5rem;
+            opacity: 0.9;
+        }
+        
+        .counter-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .counter-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .connected {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .disconnected {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .vehicle-info {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .info-item {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .info-label {
+            font-weight: bold;
+            color: #6c757d;
+            font-size: 0.8rem;
+        }
+        
+        .info-value {
+            font-size: 1rem;
+            margin-top: 5px;
+        }
+        
+        .form-group {
+            margin-bottom: 10px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        button:hover {
+            background: #0056b3;
+        }
+        
+        .btn-success {
+            background: #28a745;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .recent-movements {
+            margin-top: 20px;
+        }
+        
+        .movement-item {
+            background: #f8f9fa;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border-left: 4px solid #007bff;
+        }
+        
+        .movement-header {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+            gap: 10px;
+            font-weight: bold;
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .movement-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+            gap: 10px;
+            padding: 8px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .overload {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .normal {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .overload-warning {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .bridge-status {
+            text-align: center;
+            padding: 8px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        
+        .bridge-occupied {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .bridge-empty {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚖️ Weight Station System</h1>
+        
+        <div id="status" class="status disconnected">
+            Connecting to weight indicator...
+        </div>
+        
+        <!-- Vehicle Information Input -->
+        <div class="vehicle-info">
+            <h3>🚗 Vehicle Information</h3>
+            <div class="info-grid">
+                <div class="form-group">
+                    <label for="plateNumber">Plate Number:</label>
+                    <input type="text" id="plateNumber" placeholder="Enter plate number">
+                </div>
+                <div class="form-group">
+                    <label for="axles">Axles:</label>
+                    <input type="number" id="axles" placeholder="Number of axles">
+                </div>
+                <div class="form-group">
+                    <label for="standardWeight">Standard Weight (kg):</label>
+                    <input type="number" id="standardWeight" placeholder="Standard weight">
+                </div>
+            </div>
+            <button onclick="checkVehicle()">Check Vehicle</button>
+            <button onclick="registerVehicle()" class="btn-success">Register Vehicle</button>
+            <button onclick="clearVehicle()">Clear</button>
+        </div>
+        
+        <!-- Current Vehicle Display -->
+        <div id="currentVehicle" class="vehicle-info" style="display: none;">
+            <h3>📋 Current Vehicle</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Plate Number:</div>
+                    <div class="info-value" id="currentPlate">-</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Axles:</div>
+                    <div class="info-value" id="currentAxles">-</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Standard Weight:</div>
+                    <div class="info-value" id="currentStandardWeight">- kg</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Overload Warning -->
+        <div id="overloadWarning" class="overload-warning" style="display: none;">
+            ⚠️ OVERLOAD DETECTED! ⚠️
+        </div>
+        
+        <div class="dashboard">
+            <div class="weight-display">
+                <div class="weight-value" id="weightValue">0.00</div>
+                <div class="weight-unit" id="weightUnit">kg</div>
+                <div>Current Weight</div>
+            </div>
+            
+            <div class="counter-display detection-counter">
+                <div class="counter-value" id="detectionCounter">0</div>
+                <div class="counter-label">Vehicles Detected</div>
+            </div>
+            
+            <div class="counter-display completion-counter">
+                <div class="counter-value" id="completionCounter">0</div>
+                <div class="counter-label">Vehicles Completed</div>
+            </div>
+        </div>
+        
+        <div id="bridgeStatus" class="bridge-status bridge-empty">
+            Weight Bridge: EMPTY
+        </div>
+        
+        <!-- Recent Movements -->
+        <div class="recent-movements">
+            <h3>📈 Recent Movements</h3>
+            <div class="movement-header">
+                <div>Plate Number</div>
+                <div>Axles</div>
+                <div>Standard Weight</div>
+                <div>Actual Weight</div>
+                <div>Status</div>
+            </div>
+            <div id="movementsList">
+                <div style="text-align: center; padding: 20px; color: #6c757d;">
+                    No movements recorded yet
+                </div>
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 20px;">
+            <button onclick="loadRecentMovements()">Refresh Movements</button>
+            <button onclick="resetCounters()">Reset Counters</button>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      const socket = io();
+let currentStandardWeight = 0;
+
+// Load recent movements on page load
+document.addEventListener('DOMContentLoaded', function() {
+    loadRecentMovements();
+});
+
+// Update weight display when new data arrives
+socket.on('weightUpdate', (data) => {
+    console.log('Received weight data:', data);
+    
+    const weightElement = document.getElementById('weightValue');
+    const overloadWarning = document.getElementById('overloadWarning');
+    const bridgeStatusElement = document.getElementById('bridgeStatus');
+    
+    // Update main weight display
+    weightElement.textContent = data.filteredWeight.toFixed(2);
+    
+    // Update counters
+    document.getElementById('detectionCounter').textContent = data.vehicleDetectionCounter;
+    document.getElementById('completionCounter').textContent = data.vehicleCompletionCounter;
+    
+    // Handle overload detection
+    if (currentStandardWeight > 0 && data.filteredWeight > currentStandardWeight) {
+        const overloadAmount = data.filteredWeight - currentStandardWeight;
+        overloadWarning.style.display = 'block';
+        overloadWarning.innerHTML = `⚠️ OVERLOAD DETECTED!<br>Current: ${data.filteredWeight.toFixed(2)} kg | Standard: ${currentStandardWeight} kg | Overload: ${overloadAmount.toFixed(2)} kg`;
+    } else {
+        overloadWarning.style.display = 'none';
+    }
+    
+    // Handle vehicle detection event
+    if (data.vehicleDetectionEvent) {
+        bridgeStatusElement.className = 'bridge-status bridge-occupied';
+        bridgeStatusElement.innerHTML = '🚗 VEHICLE DETECTED - STABLE WEIGHT';
+        
+        // Refresh movements when vehicle is detected
+        setTimeout(loadRecentMovements, 1000);
+    }
+    
+    // Handle vehicle completion event
+    if (data.vehicleCompletionEvent) {
+        bridgeStatusElement.className = 'bridge-status bridge-empty';
+        bridgeStatusElement.innerHTML = '✅ VEHICLE COMPLETED - BRIDGE EMPTY';
+        
+        // Refresh movements when vehicle completes
+        setTimeout(loadRecentMovements, 1000);
+    }
+    
+    // Update bridge status based on current detection
+    if (data.currentVehicleDetected && !data.vehicleCompletionEvent) {
+        bridgeStatusElement.className = 'bridge-status bridge-occupied';
+        bridgeStatusElement.innerHTML = '🚗 VEHICLE ON BRIDGE - MEASURING';
+    }
+});
+
+// Update current vehicle information
+socket.on('currentVehicleUpdate', (data) => {
+    document.getElementById('currentVehicle').style.display = 'block';
+    document.getElementById('currentPlate').textContent = data.plateNumber || 'UNKNOWN';
+    document.getElementById('currentAxles').textContent = data.axles || 'UNKNOWN';
+    document.getElementById('currentStandardWeight').textContent = data.standardWeight ? data.standardWeight + ' kg' : 'UNKNOWN';
+    
+    currentStandardWeight = data.standardWeight || 0;
+    
+    // Update input fields
+    document.getElementById('plateNumber').value = data.plateNumber || '';
+    document.getElementById('axles').value = data.axles || '';
+    document.getElementById('standardWeight').value = data.standardWeight || '';
+});
+
+// Refresh movements when new movement is saved
+socket.on('movementSaved', () => {
+    loadRecentMovements();
+});
+
+// Handle counters updates
+socket.on('countersUpdate', (data) => {
+    document.getElementById('detectionCounter').textContent = data.detectionCounter;
+    document.getElementById('completionCounter').textContent = data.completionCounter;
+});
+
+// Handle status updates
+socket.on('statusUpdate', (data) => {
+    const statusElement = document.getElementById('status');
+    statusElement.textContent = data.message;
+    
+    if (data.status === 'connected') {
+        statusElement.className = 'status connected';
+    } else if (data.status === 'error') {
+        statusElement.className = 'status disconnected';
+    } else {
+        statusElement.className = 'status disconnected';
+    }
+});
+
+// Check vehicle registration
+async function checkVehicle() {
+    const plateNumber = document.getElementById('plateNumber').value.trim().toUpperCase();
+    
+    if (!plateNumber) {
+        alert('Please enter a plate number');
+        return;
+    }
+
+    try {
+        const response = await fetch('/api/check-vehicle', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ plateNumber: plateNumber })
+        });
+
+        const result = await response.json();
+        
+        if (result.registered) {
+            alert('✅ Vehicle found! Data loaded automatically.');
+        } else {
+            alert('ℹ️ Vehicle not registered. You can register it now.');
+            // Auto-fill the form with the plate number for registration
+            document.getElementById('axles').focus();
+        }
+    } catch (error) {
+        alert('Error checking vehicle: ' + error.message);
+    }
+}
+
+// Register new vehicle
+async function registerVehicle() {
+    const plateNumber = document.getElementById('plateNumber').value.trim().toUpperCase();
+    const axles = parseInt(document.getElementById('axles').value);
+    const standardWeight = parseFloat(document.getElementById('standardWeight').value);
+
+    if (!plateNumber) {
+        alert('Please enter a plate number');
+        return;
+    }
+
+    if (!axles || axles < 2) {
+        alert('Please enter valid number of axles (minimum 2)');
+        return;
+    }
+
+    if (!standardWeight || standardWeight <= 0) {
+        alert('Please enter valid standard weight');
+        return;
+    }
+
+    try {
+        const response = await fetch('/api/register-vehicle', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                plateNumber: plateNumber,
+                axles: axles,
+                standardWeight: standardWeight
+            })
+        });
+
+        const result = await response.json();
+        
+        if (result.success) {
+            alert('✅ Vehicle registered successfully!');
+        } else {
+            alert('Error: ' + result.error);
+        }
+    } catch (error) {
+        alert('Error registering vehicle: ' + error.message);
+    }
+}
+
+// Clear vehicle
+async function clearVehicle() {
+    try {
+        const response = await fetch('/api/clear-vehicle', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+
+        const result = await response.json();
+        
+        if (result.success) {
+            document.getElementById('plateNumber').value = '';
+            document.getElementById('axles').value = '';
+            document.getElementById('standardWeight').value = '';
+            document.getElementById('currentVehicle').style.display = 'none';
+            currentStandardWeight = 0;
+        }
+    } catch (error) {
+        alert('Error clearing vehicle: ' + error.message);
+    }
+}
+
+// Load recent movements
+async function loadRecentMovements() {
+    try {
+        const response = await fetch('/api/recent-movements');
+        const movements = await response.json();
+        
+        const movementsList = document.getElementById('movementsList');
+        movementsList.innerHTML = '';
+        
+        if (movements.length === 0) {
+            movementsList.innerHTML = '<div style="text-align: center; padding: 20px; color: #6c757d;">No movements recorded yet</div>';
+            return;
+        }
+        
+        movements.forEach(movement => {
+            const row = document.createElement('div');
+            row.className = 'movement-row';
+            
+          row.innerHTML = `
+    <div>${movement.plate_number}</div>
+    <div>${movement.axles || 'UNKNOWN'}</div>
+    <div>${movement.standard_weight ? movement.standard_weight + ' kg' : 'UNKNOWN'}</div>
+    <div>${movement.measured_weight} kg</div>
+    <div class="${movement.is_overload ? 'overload' : 'normal'}">
+        ${movement.is_overload ? 'OVERLOAD' : 'NORMAL'}
+    </div>
+`;
+            movementsList.appendChild(row);
+        });
+    } catch (error) {
+        console.error('Error loading movements:', error);
+        document.getElementById('movementsList').innerHTML = 
+            '<div style="text-align: center; color: #dc3545;">Error loading movements</div>';
+    }
+}
+
+// Reset counters
+async function resetCounters() {
+    try {
+        const response = await fetch('/api/reset-counters');
+        const result = await response.json();
+        alert(`✅ ${result.message}`);
+    } catch (error) {
+        alert('Error resetting counters: ' + error.message);
+    }
+}
+
+// Allow Enter key in plate number field
+document.getElementById('plateNumber').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        checkVehicle();
+    }
+});
+    </script>
+</body>
+</html>
